@@ -1,18 +1,18 @@
 import type { ReactElement } from "react";
 import { useState } from "react";
 
-import travelPolicyAsset from "@/assets/travel_policy.png.asset.json";
-import lostAndFoundAsset from "@/assets/lost_and_found.png.asset.json";
-import officesAsset from "@/assets/air_thanlwin_offices.png.asset.json";
-import workWithUsAsset from "@/assets/work_with_us.png.asset.json";
-import mpuAsset from "@/assets/pay_mpu.png.asset.json";
-import aPlusAsset from "@/assets/pay_a_plus.png.asset.json";
-import ayaPayAsset from "@/assets/pay_aya_pay.png.asset.json";
-import ctzPayAsset from "@/assets/pay_ctz_pay.png.asset.json";
-import kbzPayAsset from "@/assets/pay_kbz_pay.png.asset.json";
-import mmqrAsset from "@/assets/pay_mmqr.png.asset.json";
-import uabPayAsset from "@/assets/pay_uab_pay.png.asset.json";
-import waveMoneyAsset from "@/assets/pay_wave_money.png.asset.json";
+import travelPolicy from "@/assets/travel_policy.png";
+import lostAndFound from "@/assets/lost_and_found.png";
+import offices from "@/assets/air_thanlwin_offices.png";
+import workWithUs from "@/assets/work_with_us.png";
+import mpu from "@/assets/pay_mpu.png";
+import aPlus from "@/assets/pay_a_plus.png";
+import ayaPay from "@/assets/pay_aya_pay.png";
+import ctzPay from "@/assets/pay_ctz_pay.png";
+import kbzPay from "@/assets/pay_kbz_pay.png";
+import mmqr from "@/assets/pay_mmqr.png";
+import uabPay from "@/assets/pay_uab_pay.png";
+import waveMoney from "@/assets/pay_wave_money.png";
 
 type JourneyCard = {
   id: string;
@@ -26,28 +26,28 @@ const JOURNEY_CARDS: Array<JourneyCard> = [
   {
     id: "travel-policy",
     title: "Travel Policy",
-    image: travelPolicyAsset.url,
+    image: travelPolicy,
     preview: "Kindly check your email or contact Air Thanlwin's office one day before departure for your information, in case of ..",
     full: "Kindly check your email or contact Air Thanlwin's office one day before departure for your information, in case of any flight schedule changes, check-in requirements, or baggage updates.",
   },
   {
     id: "lost-and-found",
     title: "Lost and Found",
-    image: lostAndFoundAsset.url,
+    image: lostAndFound,
     preview: "To report lost items, please inform a member of our staffs immediately. Air Thanlwin staff will guide you through the ...",
     full: "To report lost items, please inform a member of our staffs immediately. Air Thanlwin staff will guide you through the baggage tracing and recovery process at the airport counter.",
   },
   {
     id: "offices",
     title: "Air Thanlwin Offices",
-    image: officesAsset.url,
+    image: offices,
     preview: "Commercial Office\nNo.150, Kabaraye Pagoda Road, Sayarsan Ward, Bahan Township, 11201, Yangon ...",
     full: "Commercial Office\nNo.150, Kabaraye Pagoda Road, Sayarsan Ward, Bahan Township, 11201, Yangon, Myanmar. Open Monday to Saturday for ticketing and passenger inquiries.",
   },
   {
     id: "work-with-us",
     title: "Work With Us",
-    image: workWithUsAsset.url,
+    image: workWithUs,
     preview: "We are always interested in enthusiastic and motivated people. If you would like to find out more about the career ...",
     full: "We are always interested in enthusiastic and motivated people. If you would like to find out more about the career opportunities at Air Thanlwin, please contact our HR team.",
   },
@@ -61,14 +61,14 @@ const FOOTER_GROUPS: Array<{ title: string; links: Array<string> }> = [
 ];
 
 const PAYMENT_BADGES: Array<{ id: string; label: string; image: string }> = [
-  { id: "mpu", label: "MPU", image: mpuAsset.url },
-  { id: "a-plus", label: "A Plus", image: aPlusAsset.url },
-  { id: "aya-pay", label: "AYA Pay", image: ayaPayAsset.url },
-  { id: "ctz-pay", label: "CTZPay", image: ctzPayAsset.url },
-  { id: "kbz-pay", label: "KBZ Pay", image: kbzPayAsset.url },
-  { id: "mmqr", label: "MMQR", image: mmqrAsset.url },
-  { id: "uab-pay", label: "uab pay", image: uabPayAsset.url },
-  { id: "wave-money", label: "Wave Money", image: waveMoneyAsset.url },
+  { id: "mpu", label: "MPU", image: mpu },
+  { id: "a-plus", label: "A Plus", image: aPlus },
+  { id: "aya-pay", label: "AYA Pay", image: ayaPay },
+  { id: "ctz-pay", label: "CTZPay", image: ctzPay },
+  { id: "kbz-pay", label: "KBZ Pay", image: kbzPay },
+  { id: "mmqr", label: "MMQR", image: mmqr },
+  { id: "uab-pay", label: "uab pay", image: uabPay },
+  { id: "wave-money", label: "Wave Money", image: waveMoney },
 ];
 
 export function HomeJourneyFooter(): ReactElement {

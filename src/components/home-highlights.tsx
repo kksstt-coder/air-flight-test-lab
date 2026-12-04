@@ -2,9 +2,9 @@ import type { ReactElement } from "react";
 import { useState } from "react";
 import { Check, Luggage, Signpost } from "lucide-react";
 
-import highlightDestinationsAsset from "@/assets/highlight_destinations.png.asset.json";
-import flightScheduleAsset from "@/assets/flight_schedule.png.asset.json";
-import comingSoonAsset from "@/assets/coming_soon.png.asset.json";
+import highlightDestinations from "@/assets/highlight_destinations.png";
+import flightSchedule from "@/assets/flight_schedule.png";
+import comingSoon from "@/assets/coming_soon.png";
 
 type InfoCard = {
   id: string;
@@ -104,7 +104,7 @@ export function HomeHighlights(): ReactElement {
         <div className="space-y-8 pt-6">
           <div className="space-y-4">
             <img
-              src={highlightDestinationsAsset.url}
+              src={highlightDestinations}
               alt="Highlight Destinations"
               loading="lazy"
               className="w-full rounded-md object-cover shadow-md"
@@ -114,7 +114,7 @@ export function HomeHighlights(): ReactElement {
 
           <div className="space-y-4">
             <img
-              src={flightScheduleAsset.url}
+              src={flightSchedule}
               alt="Flight Schedule"
               loading="lazy"
               className="w-full rounded-md object-cover shadow-md"
@@ -124,7 +124,7 @@ export function HomeHighlights(): ReactElement {
 
           <div className="space-y-4">
             <img
-              src={comingSoonAsset.url}
+              src={comingSoon}
               alt="Coming Soon"
               loading="lazy"
               className="w-full rounded-md object-cover shadow-md"
