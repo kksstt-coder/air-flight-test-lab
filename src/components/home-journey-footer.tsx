@@ -5,6 +5,14 @@ import travelPolicyAsset from "@/assets/travel_policy.png.asset.json";
 import lostAndFoundAsset from "@/assets/lost_and_found.png.asset.json";
 import officesAsset from "@/assets/air_thanlwin_offices.png.asset.json";
 import workWithUsAsset from "@/assets/work_with_us.png.asset.json";
+import mpuAsset from "@/assets/pay_mpu.png.asset.json";
+import aPlusAsset from "@/assets/pay_a_plus.png.asset.json";
+import ayaPayAsset from "@/assets/pay_aya_pay.png.asset.json";
+import ctzPayAsset from "@/assets/pay_ctz_pay.png.asset.json";
+import kbzPayAsset from "@/assets/pay_kbz_pay.png.asset.json";
+import mmqrAsset from "@/assets/pay_mmqr.png.asset.json";
+import uabPayAsset from "@/assets/pay_uab_pay.png.asset.json";
+import waveMoneyAsset from "@/assets/pay_wave_money.png.asset.json";
 
 type JourneyCard = {
   id: string;
@@ -52,15 +60,15 @@ const FOOTER_GROUPS: Array<{ title: string; links: Array<string> }> = [
   { title: "Support Us", links: ["Contact Us", "Feedback & Enquiry"] },
 ];
 
-const PAYMENT_BADGES: Array<{ id: string; label: string; className: string }> = [
-  { id: "mpu", label: "MPU", className: "bg-white text-[#1e3a8a] font-black tracking-tight" },
-  { id: "a-plus", label: "A+", className: "bg-[#6b21a8] text-white font-black" },
-  { id: "aya-pay", label: "AYA PAY", className: "bg-white text-[#b91c1c] font-bold text-[11px]" },
-  { id: "ctz-pay", label: "CTZPay", className: "bg-white text-[#be185d] font-bold text-[11px]" },
-  { id: "kbz-pay", label: "KBZ Pay", className: "bg-[#0052a5] text-white font-bold text-[11px]" },
-  { id: "mmqr", label: "MMQR", className: "bg-white text-[#1e3a8a] font-bold text-[11px]" },
-  { id: "uab-pay", label: "uab pay", className: "bg-black text-white font-bold text-[11px]" },
-  { id: "wave-money", label: "WAVE MONEY", className: "bg-[#facc15] text-[#1e3a8a] font-extrabold text-[10px]" },
+const PAYMENT_BADGES: Array<{ id: string; label: string; image: string }> = [
+  { id: "mpu", label: "MPU", image: mpuAsset.url },
+  { id: "a-plus", label: "A Plus", image: aPlusAsset.url },
+  { id: "aya-pay", label: "AYA Pay", image: ayaPayAsset.url },
+  { id: "ctz-pay", label: "CTZPay", image: ctzPayAsset.url },
+  { id: "kbz-pay", label: "KBZ Pay", image: kbzPayAsset.url },
+  { id: "mmqr", label: "MMQR", image: mmqrAsset.url },
+  { id: "uab-pay", label: "uab pay", image: uabPayAsset.url },
+  { id: "wave-money", label: "Wave Money", image: waveMoneyAsset.url },
 ];
 
 export function HomeJourneyFooter(): ReactElement {
@@ -144,9 +152,14 @@ export function HomeJourneyFooter(): ReactElement {
               {PAYMENT_BADGES.map((badge) => (
                 <div
                   key={badge.id}
-                  className={`flex h-10 items-center justify-center border border-foreground/40 px-1 text-center ${badge.className}`}
+                  className="flex aspect-[7/4] items-center justify-center overflow-hidden border border-foreground/40 bg-white"
                 >
-                  {badge.label}
+                  <img
+                    src={badge.image}
+                    alt={badge.label}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               ))}
             </div>
