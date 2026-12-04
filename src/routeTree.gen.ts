@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Adminlogin007RouteImport } from './routes/adminlogin-007'
+import { Route as BookingResultRouteImport } from './routes/booking-result'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Adminlogin007Route = Adminlogin007RouteImport.update({
+  id: '/adminlogin-007',
+  path: '/adminlogin-007',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingResultRoute = BookingResultRouteImport.update({
+  id: '/booking-result',
+  path: '/booking-result',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adminlogin-007': typeof Adminlogin007Route
+  '/booking-result': typeof BookingResultRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adminlogin-007': typeof Adminlogin007Route
+  '/booking-result': typeof BookingResultRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/adminlogin-007': typeof Adminlogin007Route
+  '/booking-result': typeof BookingResultRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/adminlogin-007' | '/booking-result'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/adminlogin-007' | '/booking-result'
+  id: '__root__' | '/' | '/adminlogin-007' | '/booking-result'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Adminlogin007Route: typeof Adminlogin007Route
+  BookingResultRoute: typeof BookingResultRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/adminlogin-007': {
+      id: '/adminlogin-007'
+      path: '/adminlogin-007'
+      fullPath: '/adminlogin-007'
+      preLoaderRoute: typeof Adminlogin007RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking-result': {
+      id: '/booking-result'
+      path: '/booking-result'
+      fullPath: '/booking-result'
+      preLoaderRoute: typeof BookingResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Adminlogin007Route: Adminlogin007Route,
+  BookingResultRoute: BookingResultRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

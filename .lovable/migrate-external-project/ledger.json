@@ -1,0 +1,48 @@
+{
+  "source": "github",
+  "repository": "https://github.com/kksstt-coder/testingairflight.git",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start + React + Tailwind v4 app (Air Thanlwin)",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Copy routes, components, styles, lib, tests, and assets into project"
+    },
+    {
+      "capability": "schema",
+      "source": "supabase/migrations/20261203000601_1b575eb7-9981-470e-afa9-6b3631ce4f2e.sql (user_roles, bookings, has_role)",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Apply migration to Lovable Cloud after Cloud is enabled"
+    },
+    {
+      "capability": "records",
+      "source": "Seed row in migration (O0ZIBD); no separate record export attached",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request CSV/JSON export of any additional existing bookings after preview"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Supabase Auth + public.user_roles (adminlogin-007 route)",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request user export or grant admin role in Lovable Cloud"
+    },
+    {
+      "capability": "authorization",
+      "source": "RLS policies on user_roles and bookings using public.has_role",
+      "outcome": "migrate",
+      "status": "in_progress",
+      "next_action": "Recreate RLS policies in Lovable Cloud migration"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, lint, unit tests, and live preview check",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Run lint, vitest, and Playwright check after migration"
+    }
+  ]
+}
