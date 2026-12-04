@@ -1,10 +1,12 @@
+import type { ReactElement, SubmitEvent } from "react";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { X } from "lucide-react";
 
 import { lookupBooking } from "@/lib/booking.functions";
-import { validateBookingSearch, type BookingMode, type BookingSearchErrors } from "@/lib/booking-search";
+import type { BookingMode, BookingSearchErrors } from "@/lib/booking-search";
+import { validateBookingSearch } from "@/lib/booking-search";
 
 function FieldError({ id, message, onDismiss }: { id: string; message: string; onDismiss: () => void }) {
   return (
@@ -21,7 +23,7 @@ function FieldError({ id, message, onDismiss }: { id: string; message: string; o
   );
 }
 
-export function BookingSearch() {
+export function BookingSearch(): ReactElement {
   const navigate = useNavigate();
   const [mode, setMode] = useState<BookingMode>("reservation");
   const [number, setNumber] = useState("");
@@ -40,9 +42,12 @@ export function BookingSearch() {
 
   function clearError(field: "number" | "lastName") {
     setErrors((current) => {
-      const next = { ...current };
-      delete next[field];
-      return next;
+      if (field === "number") {
+        const { number: _removed, ...rest } = current;
+        return rest;
+      }
+      const { lastName: _removed, ...rest } = current;
+      return rest;
     });
   }
 
@@ -58,7 +63,7 @@ export function BookingSearch() {
     setNotFound(false);
   }
 
-  async function submitSearch(event: React.FormEvent<HTMLFormElement>) {
+  async function submitSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = validateBookingSearch({ mode, number, lastName });
     if (!parsed.success) {
@@ -101,7 +106,7 @@ export function BookingSearch() {
             key={key}
             type="button"
             aria-pressed={mode === key}
-            onClick={() => changeMode(key)}
+            onClick={() => { changeMode(key); }}
             className={`rounded-md border px-3 py-1 text-xs ${mode === key ? "border-muted-foreground bg-muted-foreground text-background" : "border-muted-foreground text-muted-foreground"}`}
           >
             {text}
@@ -110,37 +115,37 @@ export function BookingSearch() {
       </div>
 
       <div className="grid grid-cols-2 items-start bg-background">
-        <label className={`min-w-0 bg-background p-3 ${errors.number ? "border-4 border-booking-error" : "border-r"}`}>
+        <label className={`min-w-0 bg-background p-3 ${errors.number === undefined ? "border-r" : "border-4 border-booking-error"}`}>
           <span className="block truncate text-xs text-muted-foreground">{numberLabel}</span>
           <input
             aria-label={numberLabel}
-            aria-invalid={Boolean(errors.number)}
-            aria-describedby={errors.number ? "number-error" : undefined}
+            aria-invalid={errors.number !== undefined}
+            aria-describedby={errors.number === undefined ? undefined : "number-error"}
             value={number}
-            onChange={(event) => updateNumber(event.target.value)}
+            onChange={(event) => { updateNumber(event.target.value); }}
             maxLength={mode === "reservation" ? 6 : 13}
             autoCapitalize="characters"
             autoComplete="off"
             placeholder={numberPlaceholder}
             className="mt-1 w-full min-w-0 bg-transparent text-sm outline-hidden"
           />
-          {errors.number && <FieldError id="number-error" message={errors.number} onDismiss={() => clearError("number")} />}
+          {errors.number !== undefined && <FieldError id="number-error" message={errors.number} onDismiss={() => { clearError("number"); }} />}
         </label>
-        <label className={`min-w-0 bg-background p-3 ${errors.lastName ? "border-4 border-booking-error" : ""}`}>
+        <label className={`min-w-0 bg-background p-3 ${errors.lastName === undefined ? "" : "border-4 border-booking-error"}`}>
           <span className="block text-xs text-muted-foreground">Last name</span>
           <input
             aria-label="Last name"
-            aria-invalid={Boolean(errors.lastName)}
-            aria-describedby={errors.lastName ? "last-name-error" : undefined}
+            aria-invalid={errors.lastName !== undefined}
+            aria-describedby={errors.lastName === undefined ? undefined : "last-name-error"}
             value={lastName}
-            onChange={(event) => updateLastName(event.target.value)}
+            onChange={(event) => { updateLastName(event.target.value); }}
             maxLength={60}
             autoCapitalize="characters"
             autoComplete="family-name"
             placeholder="NAME"
             className="mt-1 w-full min-w-0 bg-transparent text-sm outline-hidden"
           />
-          {errors.lastName && <FieldError id="last-name-error" message={errors.lastName} onDismiss={() => clearError("lastName")} />}
+          {errors.lastName !== undefined && <FieldError id="last-name-error" message={errors.lastName} onDismiss={() => { clearError("lastName"); }} />}
         </label>
       </div>
 

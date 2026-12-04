@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 
 import { BookingResult } from "@/components/booking-result";
@@ -7,21 +6,23 @@ import logo from "@/assets/logo.png";
 import { lookupBooking } from "@/lib/booking.functions";
 
 const bookingResultSearchSchema = z.object({
-  mode: fallback(z.string(), "reservation").default("reservation"),
-  number: fallback(z.string(), "").default(""),
-  lastName: fallback(z.string(), "").default(""),
+  mode: z.string().optional().default("reservation"),
+  number: z.string().optional().default(""),
+  lastName: z.string().optional().default(""),
 });
 
 export const Route = createFileRoute("/booking-result")({
-  validateSearch: zodValidator(bookingResultSearchSchema),
+  validateSearch: bookingResultSearchSchema,
   loaderDeps: ({ search }) => ({
-    mode: search["mode"],
-    number: search["number"],
-    lastName: search["lastName"],
+    mode: search.mode,
+    number: search.number,
+    lastName: search.lastName,
   }),
   loader: ({ deps }) => {
-    const mode = deps.mode === "ticket" ? ("ticket" as const) : ("reservation" as const);
-    if (!deps.number.trim() || !deps.lastName.trim()) return null;
+    const mode: "reservation" | "ticket" = deps.mode === "ticket" ? "ticket" : "reservation";
+    if (deps.number.trim().length === 0 || deps.lastName.trim().length === 0) {
+      return null;
+    }
     return lookupBooking({ data: { mode, number: deps.number, lastName: deps.lastName } }).catch(() => null);
   },
   head: () => ({

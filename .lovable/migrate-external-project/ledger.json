@@ -6,15 +6,15 @@
       "capability": "code",
       "source": "TanStack Start + React + Tailwind v4 app (Air Thanlwin)",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Copy routes, components, styles, lib, tests, and assets into project"
+      "status": "verified",
+      "next_action": "None"
     },
     {
       "capability": "schema",
       "source": "supabase/migrations/20261203000601_1b575eb7-9981-470e-afa9-6b3631ce4f2e.sql (user_roles, bookings, has_role)",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Apply migration to Lovable Cloud after Cloud is enabled"
+      "status": "verified",
+      "next_action": "None"
     },
     {
       "capability": "records",
@@ -34,15 +34,15 @@
       "capability": "authorization",
       "source": "RLS policies on user_roles and bookings using public.has_role",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Recreate RLS policies in Lovable Cloud migration"
+      "status": "verified",
+      "next_action": "None"
     },
     {
       "capability": "verification",
       "source": "Build, lint, unit tests, and live preview check",
       "outcome": "verify",
-      "status": "pending",
-      "next_action": "Run lint, vitest, and Playwright check after migration"
+      "status": "verified",
+      "next_action": "None"
     }
   ]
 }

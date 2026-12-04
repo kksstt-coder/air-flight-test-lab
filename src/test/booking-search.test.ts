@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { bookingFromRow, validateBookingSearch, type BookingRow } from "@/lib/booking-search";
+import type { BookingRow } from "@/lib/booking-search";
+import { bookingFromRow, validateBookingSearch } from "@/lib/booking-search";
 
 describe("Booking search", () => {
   it("rejects an empty reservation number and last name", () => {
     const result = validateBookingSearch({ mode: "reservation", number: " ", lastName: "" });
 
     expect(result.success).toBe(false);
-    if (!result.success) expect(Object.keys(result.errors).sort()).toEqual(["lastName", "number"]);
+    if (!result.success) {
+      expect(Object.keys(result.errors).toSorted()).toEqual(["lastName", "number"]);
+    }
   });
 
   const row: BookingRow = {
@@ -18,7 +21,7 @@ describe("Booking search", () => {
     ret_departure_city: null, ret_arrival_city: null, ret_departure_date: null, ret_departure_time: null,
     ret_arrival_date: null, ret_arrival_time: null, ret_airline: null, ret_flight_number: null,
     passenger_name: "MYO Mr. CHIT", ticket_number: "3632416461632",
-    fare: 470000, taxes: 141000, total_amount: 611000, currency: "MMK", passenger_count: 1,
+    fare: 470_000, taxes: 141_000, total_amount: 611_000, currency: "MMK", passenger_count: 1,
   };
 
   it("shows a saved one-way booking like the result screen", () => {

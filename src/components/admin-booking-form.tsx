@@ -1,10 +1,45 @@
+import type { ReactElement, ReactNode, SubmitEvent } from "react";
 import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
-type Field = { key: string; label: string; type?: string; placeholder?: string };
+export type AdminBookingRow = Tables<"bookings">;
 
-const flightFields = (p: "out" | "ret"): Field[] => [
+type FormValues = {
+  reference: string;
+  status: string;
+  trip_type: string;
+  out_departure_city: string;
+  out_arrival_city: string;
+  out_departure_date: string;
+  out_departure_time: string;
+  out_arrival_date: string;
+  out_arrival_time: string;
+  out_airline: string;
+  out_flight_number: string;
+  ret_departure_city: string;
+  ret_arrival_city: string;
+  ret_departure_date: string;
+  ret_departure_time: string;
+  ret_arrival_date: string;
+  ret_arrival_time: string;
+  ret_airline: string;
+  ret_flight_number: string;
+  passenger_name: string;
+  passenger_last_name: string;
+  ticket_number: string;
+  fare: string;
+  taxes: string;
+  total_amount: string;
+  currency: string;
+  passenger_count: string;
+};
+
+type FieldKey = keyof FormValues;
+type Field = { key: FieldKey; label: string; type?: string; placeholder?: string };
+
+const flightFields = (p: "out" | "ret"): Array<Field> => [
   { key: `${p}_departure_city`, label: "Departure City", placeholder: "Myitkyina (MYT)" },
   { key: `${p}_arrival_city`, label: "Arrival City", placeholder: "Mandalay (MDL)" },
   { key: `${p}_departure_date`, label: "Departure Date", type: "date" },
@@ -15,8 +50,12 @@ const flightFields = (p: "out" | "ret"): Field[] => [
   { key: `${p}_flight_number`, label: "Flight Number", placeholder: "ST 813" },
 ];
 
-const initial: Record<string, string> = {
-  reference: "", status: "Issued", trip_type: "One Way", out_airline: "Air Thanlwin", ret_airline: "Air Thanlwin",
+const initial: FormValues = {
+  reference: "", status: "Issued", trip_type: "One Way",
+  out_departure_city: "", out_arrival_city: "", out_departure_date: "", out_departure_time: "",
+  out_arrival_date: "", out_arrival_time: "", out_airline: "Air Thanlwin", out_flight_number: "",
+  ret_departure_city: "", ret_arrival_city: "", ret_departure_date: "", ret_departure_time: "",
+  ret_arrival_date: "", ret_arrival_time: "", ret_airline: "Air Thanlwin", ret_flight_number: "",
   passenger_name: "", passenger_last_name: "", ticket_number: "", fare: "", taxes: "", total_amount: "", currency: "MMK", passenger_count: "1",
 };
 
@@ -29,14 +68,14 @@ function Input({ field, value, onChange }: { field: Field; value: string; onChan
         type={field.type ?? "text"}
         placeholder={field.placeholder}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => { onChange(e.target.value); }}
         className="mt-1 w-full rounded-md border bg-background px-3 py-2"
       />
     </label>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="rounded-md bg-background p-4 shadow-sm">
       <legend className="rounded bg-brand-lime px-2 text-sm font-bold">{title}</legend>
@@ -45,29 +84,59 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export type BookingRow = Record<string, string | number | null> & { id: string };
-
-function toValues(row: BookingRow): Record<string, string> {
-  const out: Record<string, string> = { ...initial };
-  for (const [k, val] of Object.entries(row)) if (val !== null && k !== "id") out[k] = String(val);
-  return out;
+function toValues(row: AdminBookingRow): FormValues {
+  return {
+    reference: row.reference,
+    status: row.status,
+    trip_type: row.trip_type,
+    out_departure_city: row.out_departure_city,
+    out_arrival_city: row.out_arrival_city,
+    out_departure_date: row.out_departure_date,
+    out_departure_time: row.out_departure_time,
+    out_arrival_date: row.out_arrival_date,
+    out_arrival_time: row.out_arrival_time,
+    out_airline: row.out_airline,
+    out_flight_number: row.out_flight_number,
+    ret_departure_city: row.ret_departure_city ?? "",
+    ret_arrival_city: row.ret_arrival_city ?? "",
+    ret_departure_date: row.ret_departure_date ?? "",
+    ret_departure_time: row.ret_departure_time ?? "",
+    ret_arrival_date: row.ret_arrival_date ?? "",
+    ret_arrival_time: row.ret_arrival_time ?? "",
+    ret_airline: row.ret_airline ?? "Air Thanlwin",
+    ret_flight_number: row.ret_flight_number ?? "",
+    passenger_name: row.passenger_name,
+    passenger_last_name: row.passenger_last_name,
+    ticket_number: row.ticket_number,
+    fare: String(row.fare),
+    taxes: String(row.taxes),
+    total_amount: String(row.total_amount),
+    currency: row.currency,
+    passenger_count: String(row.passenger_count),
+  };
 }
 
-export function AdminBookingForm({ booking, onDone }: { booking?: BookingRow; onDone?: () => void } = {}) {
-  const [values, setValues] = useState<Record<string, string>>(() => (booking ? toValues(booking) : initial));
+export function AdminBookingForm({ booking, onDone }: { booking?: AdminBookingRow; onDone?: () => void } = {}): ReactElement {
+  const [values, setValues] = useState<FormValues>(() => (booking === undefined ? initial : toValues(booking)));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const set = (key: string) => (v: string) => setValues((cur) => ({ ...cur, [key]: v }));
-  const v = (key: string) => values[key] ?? "";
+  const set = (key: FieldKey) => (nextValue: string): void => { setValues((cur) => ({ ...cur, [key]: nextValue })); };
+  const v = (key: FieldKey): string => values[key];
   const roundTrip = v("trip_type") === "Round Trip";
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
-    if (!/^[A-Za-z0-9]{6}$/.test(v("reference").trim())) return setMessage({ ok: false, text: "Booking Reference must be 6 letters or numbers." });
-    if (!/^\d{13}$/.test(v("ticket_number").trim())) return setMessage({ ok: false, text: "Ticket Number must be 13 digits." });
-    const num = (k: string) => Number(v(k).replace(/,/g, "")) || 0;
-    const ret = (k: string) => (roundTrip ? v(k).trim() || null : null);
+    if (!/^[A-Za-z0-9]{6}$/u.test(v("reference").trim())) {
+      setMessage({ ok: false, text: "Booking Reference must be 6 letters or numbers." });
+      return;
+    }
+    if (!/^\d{13}$/u.test(v("ticket_number").trim())) {
+      setMessage({ ok: false, text: "Ticket Number must be 13 digits." });
+      return;
+    }
+    const num = (k: FieldKey): number => Number(v(k).replaceAll(",", "")) || 0;
+    const ret = (k: FieldKey): string | null => (roundTrip ? v(k).trim() || null : null);
     setSaving(true);
     const payload = {
       reference: v("reference").trim().toUpperCase(),
@@ -98,16 +167,20 @@ export function AdminBookingForm({ booking, onDone }: { booking?: BookingRow; on
       currency: v("currency").trim().toUpperCase() || "MMK",
       passenger_count: Math.max(1, Math.round(num("passenger_count"))),
     };
-    const { error } = booking
-      ? await supabase.from("bookings").update(payload).eq("id", booking.id)
-      : await supabase.from("bookings").insert(payload);
+    const { error } = booking === undefined
+      ? await supabase.from("bookings").insert(payload)
+      : await supabase.from("bookings").update(payload).eq("id", booking.id);
     setSaving(false);
-    if (error) {
+    if (error !== null) {
       const duplicate = error.code === "23505";
-      return setMessage({ ok: false, text: duplicate ? "This Booking Reference or Ticket Number already exists." : "Could not save the booking. Please check the fields." });
+      setMessage({ ok: false, text: duplicate ? "This Booking Reference or Ticket Number already exists." : "Could not save the booking. Please check the fields." });
+      return;
     }
-    setMessage({ ok: true, text: `Booking ${v("reference").trim().toUpperCase()} ${booking ? "updated" : "saved"}.` });
-    if (booking) return onDone?.();
+    setMessage({ ok: true, text: `Booking ${v("reference").trim().toUpperCase()} ${booking === undefined ? "saved" : "updated"}.` });
+    if (booking !== undefined) {
+      onDone?.();
+      return;
+    }
     setValues(initial);
   }
 
@@ -121,13 +194,13 @@ export function AdminBookingForm({ booking, onDone }: { booking?: BookingRow; on
         <Input field={{ key: "reference", label: "Booking Reference", placeholder: "O0ZIBD" }} value={v("reference")} onChange={set("reference")} />
         <label className="block text-sm">
           Booking Status
-          <select value={v("status")} onChange={(e) => set("status")(e.target.value)} className="mt-1 w-full rounded-md border bg-background px-3 py-2">
+          <select value={v("status")} onChange={(e) => { set("status")(e.target.value); }} className="mt-1 w-full rounded-md border bg-background px-3 py-2">
             <option>Issued</option><option>Pending</option><option>Cancelled</option>
           </select>
         </label>
         <label className="block text-sm">
           Trip Type
-          <select value={v("trip_type")} onChange={(e) => set("trip_type")(e.target.value)} className="mt-1 w-full rounded-md border bg-background px-3 py-2">
+          <select value={v("trip_type")} onChange={(e) => { set("trip_type")(e.target.value); }} className="mt-1 w-full rounded-md border bg-background px-3 py-2">
             <option>One Way</option><option>Round Trip</option>
           </select>
         </label>

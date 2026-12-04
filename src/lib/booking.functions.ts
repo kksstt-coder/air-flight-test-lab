@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { bookingFromRow, type Booking, type BookingRow } from "./booking-search";
+import type { Booking } from "./booking-search";
+import { bookingFromRow } from "./booking-search";
 
 const lookupSchema = z.object({
   mode: z.enum(["reservation", "ticket"]),
@@ -11,7 +12,7 @@ const lookupSchema = z.object({
 
 /** Public lookup: returns a booking only when the number AND last name both match. */
 export const lookupBooking = createServerFn({ method: "GET" })
-  .inputValidator((d) => lookupSchema.parse(d))
+  .validator(lookupSchema)
   .handler(async ({ data }): Promise<Booking | null> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const column = data.mode === "reservation" ? "reference" : "ticket_number";
@@ -19,11 +20,10 @@ export const lookupBooking = createServerFn({ method: "GET" })
       .from("bookings")
       .select("*")
       .eq(column, data.number.toUpperCase())
-      .ilike("passenger_last_name", data.lastName.replace(/[%_]/g, ""))
+      .ilike("passenger_last_name", data.lastName.replaceAll(/[%_]/gu, ""))
       .maybeSingle();
-    if (error) {
-      console.error("lookupBooking failed", error.message);
+    if (error !== null || row === null) {
       return null;
     }
-    return row ? bookingFromRow(row as BookingRow) : null;
+    return bookingFromRow(row);
   });

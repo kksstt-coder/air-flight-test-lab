@@ -18,20 +18,24 @@ function AdminPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    void supabase.auth.getSession().then(({ data: d }) => {
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); });
+    void (async () => {
+      const { data: d } = await supabase.auth.getSession();
       setSession(d.session);
       setReady(true);
-    });
-    return () => data.subscription.unsubscribe();
+    })();
+    return () => { data.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {
-    if (!session) {
+    if (session === null) {
       setIsAdmin(null);
       return;
     }
-    void supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => setIsAdmin(Boolean(data)));
+    void (async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" });
+      setIsAdmin(Boolean(data));
+    })();
   }, [session]);
 
   return (
@@ -45,7 +49,7 @@ function AdminPage() {
         )}
       </header>
       <main className="mx-auto max-w-2xl px-4 py-6">
-        {!ready ? null : !session ? (
+        {ready ? session === null ? (
           <LoginForm />
         ) : isAdmin === null ? (
           <p className="text-center text-sm">Checking access...</p>
@@ -53,7 +57,7 @@ function AdminPage() {
           <AdminPanel />
         ) : (
           <p role="alert" className="rounded-md bg-booking-error/20 p-4 text-center">This account does not have admin access.</p>
-        )}
+        ) : null}
       </main>
     </div>
   );
@@ -62,7 +66,7 @@ function AdminPage() {
 function AdminPanel() {
   const [tab, setTab] = useState<"add" | "list">("list");
   const btn = (t: "add" | "list", label: string) => (
-    <button type="button" onClick={() => setTab(t)} aria-pressed={tab === t} className={`flex-1 rounded-full border border-foreground py-2 font-bold ${tab === t ? "bg-brand-magenta" : "bg-background"}`}>{label}</button>
+    <button type="button" onClick={() => { setTab(t); }} aria-pressed={tab === t} className={`flex-1 rounded-full border border-foreground py-2 font-bold ${tab === t ? "bg-brand-magenta" : "bg-background"}`}>{label}</button>
   );
   return (
     <div className="space-y-5">
@@ -78,13 +82,15 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
     const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (err) setError("Email or password is incorrect.");
+    if (err !== null) {
+      setError("Email or password is incorrect.");
+    }
   }
 
   return (
@@ -92,11 +98,11 @@ function LoginForm() {
       <h1 className="text-center text-xl font-bold">Admin Login</h1>
       <label className="block text-sm">
         Email
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2" />
+        <input type="email" required value={email} onChange={(e) => { setEmail(e.target.value); }} className="mt-1 w-full rounded-md border px-3 py-2" />
       </label>
       <label className="block text-sm">
         Password
-        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-md border px-3 py-2" />
+        <input type="password" required value={password} onChange={(e) => { setPassword(e.target.value); }} className="mt-1 w-full rounded-md border px-3 py-2" />
       </label>
       {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}
       <button type="submit" disabled={busy} className="w-full rounded-full border border-foreground bg-brand-magenta py-2 font-bold disabled:opacity-70">

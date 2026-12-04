@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { useState } from "react";
 import { ArrowLeftRight, CalendarDays, ChevronDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,13 +31,13 @@ function DateField({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function FlightForm() {
+export function FlightForm(): ReactElement {
   const [trip, setTrip] = useState("One way");
   return (
     <div className={`rounded-b-md rounded-tr-md bg-brand-lime px-4 pt-4 text-flight-ink shadow-md ${trip === "Multi city" ? "pb-6" : "pb-2.5"}`}>
       <div className="mb-6 flex justify-center gap-2.5">
         {["One way", "Round trip", "Multi city"].map((type) => (
-          <Button key={type} type="button" aria-pressed={trip === type} onClick={() => setTrip(type)} className="h-6 rounded-md bg-brand-magenta px-3 text-xs font-normal text-flight-ink shadow-none hover:bg-brand-magenta/90">
+          <Button key={type} type="button" aria-pressed={trip === type} onClick={() => { setTrip(type); }} className="h-6 rounded-md bg-brand-magenta px-3 text-xs font-normal text-flight-ink shadow-none hover:bg-brand-magenta/90">
             {type}
           </Button>
         ))}

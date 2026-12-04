@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import s1 from "@/assets/slide_3157.jpg";
@@ -12,16 +13,18 @@ const slides = [
   { src: s4, alt: "Myanmar river and palace" },
 ];
 
-export function BannerSlider() {
+export function BannerSlider(): ReactElement {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
-  const go = (i: number) => setIndex((i + slides.length) % slides.length);
+  const go = (i: number): void => { setIndex((i + slides.length) % slides.length); };
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 4000);
-    return () => window.clearInterval(id);
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () => {};
+    }
+    const id = window.setInterval(() => { setIndex((i) => (i + 1) % slides.length); }, 4000);
+    return () => { window.clearInterval(id); };
   }, [paused, index]);
 
   return (
@@ -29,14 +32,16 @@ export function BannerSlider() {
       className="relative overflow-hidden"
       aria-roledescription="carousel"
       aria-label="Banner"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => { setPaused(true); }}
+      onMouseLeave={() => { setPaused(false); }}
       onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
       onTouchEnd={(e) => {
         const start = touchX.current;
         const end = e.changedTouches[0]?.clientX;
         touchX.current = null;
-        if (start == null || end == null || Math.abs(end - start) < 40) return;
+        if (start === null || end === undefined || Math.abs(end - start) < 40) {
+          return;
+        }
         go(end < start ? index + 1 : index - 1);
       }}
     >
@@ -52,7 +57,7 @@ export function BannerSlider() {
             type="button"
             aria-label={`Banner ${i + 1}`}
             aria-current={i === index}
-            onClick={() => go(i)}
+            onClick={() => { go(i); }}
             className={`h-2.5 w-2.5 rounded-full transition-colors ${i === index ? "bg-blue-500" : "bg-foreground/80"}`}
           />
         ))}

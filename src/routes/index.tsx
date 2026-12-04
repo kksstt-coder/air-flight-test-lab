@@ -62,14 +62,14 @@ function Index() {
       <section className="mx-auto max-w-md px-10 py-16">
         <div className="flex">
           <button
-            onClick={() => setTab("flights")}
+            onClick={() => { setTab("flights"); }}
             className={`flex w-1/2 flex-col items-center gap-1 rounded-t-md py-4 text-sm font-bold ${tab === "flights" ? "bg-brand-lime" : ""}`}
           >
             <Plane className="h-5 w-5 fill-current" />
             FLIGHTS
           </button>
           <button
-            onClick={() => setTab("booking")}
+            onClick={() => { setTab("booking"); }}
             className={`flex w-1/2 flex-col items-center gap-1 rounded-t-md py-4 text-sm font-bold ${tab === "booking" ? "bg-muted" : ""}`}
           >
             <Settings className="h-5 w-5 text-muted-foreground" />

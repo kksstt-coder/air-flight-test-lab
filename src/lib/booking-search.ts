@@ -28,7 +28,7 @@ export type Booking = {
   tripType: string;
   currency: string;
   total: string;
-  flights: FlightSegment[];
+  flights: Array<FlightSegment>;
   passenger: {
     name: string;
     fare: string;
@@ -77,16 +77,24 @@ function parseDate(value: string) {
   return { weekday: WEEKDAYS[date.getUTCDay()], day: date.getUTCDate(), month: MONTHS[date.getUTCMonth()], year: date.getUTCFullYear() };
 }
 
-/** "Myitkyina (MYT)" -> { name: "Myitkyina", code: "MYT" } */
-export function splitCity(value: string) {
-  const match = value.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
-  if (match) return { name: match[1]!.trim(), code: match[2]!.trim().toUpperCase() };
+export type CityCode = { name: string; code: string };
+
+/**
+ * Splits a city label like "Myitkyina (MYT)" into city name and airport code.
+ * @param value - The city string to parse.
+ * @returns The parsed city name and uppercase code.
+ */
+export function splitCity(value: string): CityCode {
+  const match = /^(.*?)\s*\(([^)]+)\)\s*$/u.exec(value);
+  if (match !== null && match[1] !== undefined && match[2] !== undefined) {
+    return { name: match[1].trim(), code: match[2].trim().toUpperCase() };
+  }
   const name = value.trim();
   return { name, code: name.slice(0, 3).toUpperCase() };
 }
 
-export function formatAmount(value: number) {
-  return Math.round(Number(value) || 0).toLocaleString("en-US");
+export function formatAmount(value: number): string {
+  return Math.round(value || 0).toLocaleString("en-US");
 }
 
 function segment(direction: string, depCity: string, arrCity: string, depDate: string, depTime: string, arrDate: string, arrTime: string, flightNo: string): FlightSegment {
@@ -106,19 +114,35 @@ function segment(direction: string, depCity: string, arrCity: string, depDate: s
 }
 
 export function bookingFromRow(row: BookingRow): Booking {
-  const isReturn = row.trip_type === "Round Trip" && Boolean(row.ret_departure_date && row.ret_flight_number);
+  const retDepDate = row.ret_departure_date;
+  const retFlightNo = row.ret_flight_number;
+  const isReturn =
+    row.trip_type === "Round Trip" &&
+    retDepDate !== null &&
+    retDepDate.length > 0 &&
+    retFlightNo !== null &&
+    retFlightNo.length > 0;
   const flights = [
     segment("Outbound", row.out_departure_city, row.out_arrival_city, row.out_departure_date, row.out_departure_time, row.out_arrival_date, row.out_arrival_time, row.out_flight_number),
   ];
   if (isReturn) {
     flights.push(
-      segment("Return", row.ret_departure_city ?? row.out_arrival_city, row.ret_arrival_city ?? row.out_departure_city, row.ret_departure_date!, row.ret_departure_time ?? "", row.ret_arrival_date ?? row.ret_departure_date!, row.ret_arrival_time ?? "", row.ret_flight_number!),
+      segment(
+        "Return",
+        row.ret_departure_city ?? row.out_arrival_city,
+        row.ret_arrival_city ?? row.out_departure_city,
+        retDepDate,
+        row.ret_departure_time ?? "",
+        row.ret_arrival_date ?? retDepDate,
+        row.ret_arrival_time ?? "",
+        retFlightNo,
+      ),
     );
   }
   const out = parseDate(row.out_departure_date);
   let dateSummary = `${out.day} ${out.month} ${out.year}`;
   if (isReturn) {
-    const ret = parseDate(row.ret_departure_date!);
+    const ret = parseDate(retDepDate);
     dateSummary += ` - ${ret.day} ${ret.month} ${ret.year}`;
   }
   return {
@@ -147,7 +171,7 @@ const lastNameSchema = z
   .trim()
   .min(1, "Last name is required")
   .max(60, "Last name must be less than 60 characters")
-  .regex(/^[A-Za-z][A-Za-z\s'-]*$/, "Last name contains invalid characters");
+  .regex(/^[A-Za-z][A-Za-z\s'-]*$/u, "Last name contains invalid characters");
 
 const reservationSchema = z.object({
   mode: z.literal("reservation"),
@@ -156,7 +180,7 @@ const reservationSchema = z.object({
     .trim()
     .min(1, "Reservation number is required")
     .max(6, "Reservation number must be 6 characters")
-    .regex(/^[A-Za-z0-9]{6}$/, "Reservation number must be 6 letters or numbers"),
+    .regex(/^[A-Za-z0-9]{6}$/u, "Reservation number must be 6 letters or numbers"),
   lastName: lastNameSchema,
 });
 
@@ -167,19 +191,23 @@ const ticketSchema = z.object({
     .trim()
     .min(1, "Ticket number is required")
     .max(13, "Ticket number must be 13 digits")
-    .regex(/^\d{13}$/, "Ticket number must be 13 digits"),
+    .regex(/^\d{13}$/u, "Ticket number must be 13 digits"),
   lastName: lastNameSchema,
 });
 
 export type BookingSearchErrors = Partial<Record<"number" | "lastName", string>>;
 
-export function validateBookingSearch(input: BookingSearchInput) {
+export type BookingSearchValidation =
+  | { success: true; data: BookingSearchInput }
+  | { success: false; errors: BookingSearchErrors };
+
+export function validateBookingSearch(input: BookingSearchInput): BookingSearchValidation {
   const schema = input.mode === "reservation" ? reservationSchema : ticketSchema;
   const parsed = schema.safeParse(input);
 
   if (parsed.success) {
     return {
-      success: true as const,
+      success: true,
       data: {
         mode: input.mode,
         number: parsed.data.number,
@@ -191,10 +219,10 @@ export function validateBookingSearch(input: BookingSearchInput) {
   const errors: BookingSearchErrors = {};
   for (const issue of parsed.error.issues) {
     const field = issue.path[0];
-    if ((field === "number" || field === "lastName") && !errors[field]) {
+    if ((field === "number" || field === "lastName") && errors[field] === undefined) {
       errors[field] = issue.message;
     }
   }
-  return { success: false as const, errors };
+  return { success: false, errors };
 }
 

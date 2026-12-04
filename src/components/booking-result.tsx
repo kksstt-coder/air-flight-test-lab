@@ -1,17 +1,18 @@
+import type { ReactElement } from "react";
 import { Bookmark, ChevronDown, List, Pencil, Plane, Printer, Send, UserRound } from "lucide-react";
 
 import type { Booking } from "@/lib/booking-search";
 
 function shareBooking(booking: Booking) {
   const text = `Air Thanlwin booking ${booking.reference}: ${booking.from} to ${booking.to}, ${booking.dateSummary}. Total ${booking.currency} ${booking.total}.`;
-  if (navigator.share) {
+  if ("share" in navigator) {
     void navigator.share({ title: `Booking ${booking.reference}`, text });
     return;
   }
   window.location.href = `mailto:?subject=${encodeURIComponent(`Air Thanlwin booking ${booking.reference}`)}&body=${encodeURIComponent(text)}`;
 }
 
-export function BookingResult({ booking }: { booking: Booking }) {
+export function BookingResult({ booking }: { booking: Booking }): ReactElement {
   return (
     <section aria-label="Booking result" className="mt-8 scroll-mt-6">
       <div className="rounded-xl bg-booking-summary px-4 pb-7 pt-6 text-center shadow-md">
@@ -39,10 +40,10 @@ export function BookingResult({ booking }: { booking: Booking }) {
           <a href="#booking-flight-details" aria-label="View flight details" className="p-2">
             <List className="size-7 fill-current" />
           </a>
-          <button type="button" aria-label="Print booking" onClick={() => window.print()} className="p-2">
+          <button type="button" aria-label="Print booking" onClick={() => { window.print(); }} className="p-2">
             <Printer className="size-7 fill-current" />
           </button>
-          <button type="button" aria-label="Share booking" onClick={() => shareBooking(booking)} className="p-2">
+          <button type="button" aria-label="Share booking" onClick={() => { shareBooking(booking); }} className="p-2">
             <Send className="size-7 fill-current" />
           </button>
         </div>
@@ -52,7 +53,7 @@ export function BookingResult({ booking }: { booking: Booking }) {
         <button
           type="button"
           className="inline-flex items-center gap-2 rounded-full bg-brand-lime px-4 py-2 text-sm font-bold whitespace-nowrap"
-          onClick={() => document.getElementById("booking-flight-details")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          onClick={() => { document.querySelector("#booking-flight-details")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
         >
           <Pencil className="size-4 fill-current" />
           Manage booking
