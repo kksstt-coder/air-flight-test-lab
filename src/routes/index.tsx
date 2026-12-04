@@ -5,6 +5,7 @@ import { FlightForm } from "@/components/flight-form";
 import { BookingSearch } from "@/components/booking-search";
 import logo from "@/assets/logo.png";
 import { BannerSlider } from "@/components/banner-slider";
+import { HomeHighlights } from "@/components/home-highlights";
 import i1 from "@/assets/info_3146.jpg";
 import i2 from "@/assets/info_3147.jpg";
 import i3 from "@/assets/info_3148.jpg";
@@ -100,6 +101,8 @@ function Index() {
           <iframe src="https://www.youtube.com/embed/U7JmtO61jNE" title="Website Booking Procedure" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="aspect-video w-full" />
         </div>
       </div>
+
+      <HomeHighlights />
     </div>
   );
 }
