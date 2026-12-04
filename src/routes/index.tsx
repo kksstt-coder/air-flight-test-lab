@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plane, Settings, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { FlightForm } from "@/components/flight-form";
 import { BookingSearch } from "@/components/booking-search";
 import logo from "@/assets/logo.png";
@@ -67,14 +67,19 @@ function Index() {
             onClick={() => { setTab("flights"); }}
             className={`flex w-1/2 flex-col items-center gap-1 rounded-t-md py-4 text-sm font-bold ${tab === "flights" ? "bg-brand-lime" : ""}`}
           >
-            <Plane className="h-5 w-5 fill-current" />
+            <svg viewBox="0 0 64 64" aria-hidden="true" className="size-6 shrink-0 fill-current text-flight-ink">
+              <path d="M32 2c-3 0-5 3-5 7v15L2 40v7l25-7v14l-7 6v4l12-3 12 3v-4l-7-6V40l25 7v-7L37 24V9c0-4-2-7-5-7Z" />
+            </svg>
             FLIGHTS
           </button>
           <button
             onClick={() => { setTab("booking"); }}
             className={`flex w-1/2 flex-col items-center gap-1 rounded-t-md py-4 text-sm font-bold ${tab === "booking" ? "bg-muted" : ""}`}
           >
-            <Settings className="h-5 w-5 text-muted-foreground" />
+            <svg viewBox="0 0 64 64" aria-hidden="true" className="size-6 shrink-0 fill-current text-flight-label">
+              <path fillRule="evenodd" d="m19 14 10 1 1 7 6 3 6-3 6 9-5 5v7l5 4-6 10-7-3-6 3-1 7H18l-2-7-6-3-6 3-6-10 5-5v-7l-5-4 6-10 7 3 6-3 2-8Zm4 17a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" transform="translate(4 -2) scale(.9)" />
+              <path d="m51 2 3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Zm5 28 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" />
+            </svg>
             YOUR BOOKING
           </button>
         </div>

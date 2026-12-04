@@ -8,7 +8,15 @@ import { AdminBookingList } from "@/components/admin-booking-list";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/adminlogin-007")({
-  head: () => ({ meta: [{ title: "Admin — Air Thanlwin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Admin — Air Thanlwin" },
+    { name: "description", content: "Air Thanlwin administrator sign-in and booking management." },
+    { property: "og:title", content: "Admin — Air Thanlwin" },
+    { property: "og:description", content: "Air Thanlwin administrator sign-in and booking management." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: AdminPage,
 });
 
