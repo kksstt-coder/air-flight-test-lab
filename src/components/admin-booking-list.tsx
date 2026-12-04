@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import type { AdminBookingRow } from "@/components/admin-booking-form";
 import { AdminBookingForm } from "@/components/admin-booking-form";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSupabase as supabase } from "@/lib/admin-supabase";
 
 export function AdminBookingList(): ReactElement {
   const [rows, setRows] = useState<Array<AdminBookingRow>>([]);

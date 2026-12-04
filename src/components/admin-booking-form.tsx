@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode, SubmitEvent } from "react";
 import { useState } from "react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { adminSupabase as supabase } from "@/lib/admin-supabase";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type AdminBookingRow = Tables<"bookings">;

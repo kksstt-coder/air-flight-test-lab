@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/logo.png";
 import { AdminBookingForm } from "@/components/admin-booking-form";
 import { AdminBookingList } from "@/components/admin-booking-list";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSupabase as supabase } from "@/lib/admin-supabase";
 import { authRequest } from "@/lib/auth-request";
 
 export const Route = createFileRoute("/adminlogin-007")({

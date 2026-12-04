@@ -56,3 +56,4 @@ them unused.
 ## Authentication requests
 
 - Wrap administrator sign-in requests with `authRequest` and reset pending state in `finally` so network failures cannot leave the login button stuck.
+- Admin pages use `adminSupabase` from `src/lib/admin-supabase.ts`, which reaches Supabase through the `/api/sb` relay (auth and rest APIs only), because some admins' networks block the Supabase domain directly.
