@@ -52,3 +52,7 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Authentication requests
+
+- Wrap administrator sign-in requests with `authRequest` and reset pending state in `finally` so network failures cannot leave the login button stuck.

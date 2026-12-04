@@ -6,6 +6,7 @@ import logo from "@/assets/logo.png";
 import { AdminBookingForm } from "@/components/admin-booking-form";
 import { AdminBookingList } from "@/components/admin-booking-list";
 import { supabase } from "@/integrations/supabase/client";
+import { authRequest } from "@/lib/auth-request";
 
 export const Route = createFileRoute("/adminlogin-007")({
   head: () => ({ meta: [
@@ -94,10 +95,15 @@ function LoginForm() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (err !== null) {
-      setError("Email or password is incorrect.");
+    try {
+      const { error: err } = await authRequest(supabase.auth.signInWithPassword({ email: email.trim(), password }));
+      if (err !== null) {
+        setError(err.code === "invalid_credentials" ? "Email or password is incorrect." : err.message);
+      }
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : "Unable to connect. Please try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
