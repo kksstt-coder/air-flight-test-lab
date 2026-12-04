@@ -122,13 +122,14 @@ export function HomeHighlights(): ReactElement {
             <SectionRibbon title="Flight Schedule" />
           </div>
 
-          <div>
+          <div className="space-y-4">
             <img
               src={comingSoonAsset.url}
               alt="Coming Soon"
               loading="lazy"
               className="w-full rounded-md object-cover shadow-md"
             />
+            <SectionRibbon title="Frequent Flyer" />
           </div>
         </div>
       </div>

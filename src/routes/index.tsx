@@ -6,6 +6,7 @@ import { BookingSearch } from "@/components/booking-search";
 import logo from "@/assets/logo.png";
 import { BannerSlider } from "@/components/banner-slider";
 import { HomeHighlights } from "@/components/home-highlights";
+import { HomeJourneyFooter } from "@/components/home-journey-footer";
 import i1 from "@/assets/info_3146.jpg";
 import i2 from "@/assets/info_3147.jpg";
 import i3 from "@/assets/info_3148.jpg";
@@ -103,6 +104,7 @@ function Index() {
       </div>
 
       <HomeHighlights />
+      <HomeJourneyFooter />
     </div>
   );
 }
