@@ -1,7 +1,10 @@
 import type { ReactElement } from "react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, CalendarDays, ChevronDown, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FlightDateRow } from "@/components/flight-date-picker";
+import type { PassengerState } from "@/components/flight-passenger-picker";
+import { FlightPassengerPicker } from "@/components/flight-passenger-picker";
 
 type Airport = { city: string; country: string; code: string };
 
@@ -151,20 +154,23 @@ function Airports({ leg }: { leg: number }) {
   );
 }
 
-function DateField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 px-2.5 py-1.5">
-      <p className="text-xs text-flight-date-label">{label}</p>
-      <div className="mt-1.5 flex items-center justify-between gap-1">
-        <span className={`text-base ${value === "DD/MM/YYYY" ? "text-flight-placeholder" : "font-bold"}`}>{value}</span>
-        <CalendarDays className="size-4 shrink-0" />
-      </div>
-    </div>
-  );
-}
-
 export function FlightForm(): ReactElement {
   const [trip, setTrip] = useState("One way");
+  const [outboundDate, setOutboundDate] = useState<Date | null>(() => new Date());
+  const [returnDate, setReturnDate] = useState<Date | null>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d;
+  });
+  const [leg2Date, setLeg2Date] = useState<Date | null>(null);
+  const [passengers, setPassengers] = useState<PassengerState>({
+    adults: 1,
+    children: 0,
+    infants: 0,
+    flexible: true,
+    promoCode: "",
+  });
+
   return (
     <div className={`rounded-b-md rounded-tr-md bg-brand-lime px-4 pt-4 text-flight-ink shadow-md ${trip === "Multi city" ? "pb-6" : "pb-2.5"}`}>
       <div className="mb-6 flex justify-center gap-2.5">
@@ -176,28 +182,28 @@ export function FlightForm(): ReactElement {
       </div>
       <div className={trip === "Multi city" ? "space-y-1.5" : "space-y-2.5"}>
         <Airports leg={1} />
-        <div className="grid h-[61px] grid-cols-2 border border-input bg-background">
-          <DateField label="Outbound" value="01/12/2026" />
-          {trip === "Round trip" && <DateField label="Return" value="08/12/2026" />}
-        </div>
+        <FlightDateRow
+          outbound={outboundDate}
+          onOutboundChange={setOutboundDate}
+          showReturn={trip === "Round trip"}
+          returnDate={returnDate}
+          onReturnChange={setReturnDate}
+        />
         {trip === "Multi city" && (
           <>
             <Airports leg={2} />
-            <div className="grid h-[61px] grid-cols-2 border border-input bg-background">
-              <DateField label="Outbound" value="DD/MM/YYYY" />
-              <div className="flex items-end justify-center pb-2">
-                <Button type="button" variant="ghost" className="h-7 gap-2 px-2 text-xs font-bold text-flight-ink [&_svg]:size-5">Delete <Trash2 className="fill-current" /></Button>
-              </div>
-            </div>
+            <FlightDateRow
+              outbound={leg2Date}
+              onOutboundChange={setLeg2Date}
+              rightSlot={
+                <div className="flex items-end justify-center pb-2">
+                  <Button type="button" variant="ghost" className="h-7 gap-2 px-2 text-xs font-bold text-flight-ink [&_svg]:size-5">Delete <Trash2 className="fill-current" /></Button>
+                </div>
+              }
+            />
           </>
         )}
-        <div className="h-16 border border-input bg-background px-2.5 py-1.5">
-          <p className="text-xs text-flight-label">1 Adult, 0 Infant, 0 Children</p>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-base">1 passenger</span>
-            <ChevronDown className="size-5" strokeWidth={3} />
-          </div>
-        </div>
+        <FlightPassengerPicker value={passengers} onChange={setPassengers} />
       </div>
       <Button type="button" className={`h-9 w-full rounded-full border border-flight-ink bg-brand-magenta text-base font-bold text-flight-ink shadow-none hover:bg-brand-magenta/90 ${trip === "Multi city" ? "mt-4" : "mt-2.5"}`}>Search</Button>
     </div>
