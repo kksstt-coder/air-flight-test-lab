@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
 
 import logo from "@/assets/logo.png";
 import { AdminBookingForm } from "@/components/admin-booking-form";
 import { AdminBookingList } from "@/components/admin-booking-list";
-import { adminSupabase as supabase } from "@/lib/admin-supabase";
+import { adminSignIn, adminVerifySession } from "@/lib/admin-booking.functions";
+import { clearAdminToken, getAdminToken, setAdminToken } from "@/lib/admin-session";
 import { authRequest } from "@/lib/auth-request";
 
 export const Route = createFileRoute("/adminlogin-007")({
@@ -22,57 +22,74 @@ export const Route = createFileRoute("/adminlogin-007")({
 });
 
 function AdminPage() {
-  const [session, setSession] = useState<Session | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [accessError, setAccessError] = useState<string | null>(null);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); });
-    void (async () => {
-      const { data: d } = await supabase.auth.getSession();
-      setSession(d.session);
+    const stored = getAdminToken();
+    if (stored === null) {
       setReady(true);
-    })();
-    return () => { data.subscription.unsubscribe(); };
-  }, []);
-
-  useEffect(() => {
-    if (session === null) {
-      setIsAdmin(null);
       return;
     }
     void (async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" });
-      setIsAdmin(Boolean(data));
+      try {
+        const result = await adminVerifySession({ data: { accessToken: stored } });
+        if (result.ok) {
+          setToken(stored);
+          setAccessError(null);
+        } else {
+          clearAdminToken();
+          setToken(null);
+          setAccessError(result.code === "forbidden" ? result.message : null);
+        }
+      } catch {
+        clearAdminToken();
+        setToken(null);
+      } finally {
+        setReady(true);
+      }
     })();
-  }, [session]);
+  }, []);
+
+  function handleSignedIn(nextToken: string): void {
+    setAdminToken(nextToken);
+    setToken(nextToken);
+    setAccessError(null);
+  }
+
+  function handleSignOut(): void {
+    clearAdminToken();
+    setToken(null);
+    setAccessError(null);
+  }
 
   return (
     <div className="min-h-screen bg-muted">
       <header className="flex h-11 items-center justify-between border-b border-booking-header-border bg-linear-to-b from-background to-booking-header px-4">
         <img src={logo} alt="Air Thanlwin" width={362} height={90} className="h-9 w-auto" />
-        {session && (
-          <button type="button" onClick={() => void supabase.auth.signOut()} className="text-sm font-bold underline">
+        {token !== null && (
+          <button type="button" onClick={handleSignOut} className="text-sm font-bold underline">
             Sign out
           </button>
         )}
       </header>
       <main className="mx-auto max-w-2xl px-4 py-6">
-        {ready ? session === null ? (
-          <LoginForm />
-        ) : isAdmin === null ? (
-          <p className="text-center text-sm">Checking access...</p>
-        ) : isAdmin ? (
-          <AdminPanel />
+        {ready ? (
+          token === null ? (
+            <LoginForm initialError={accessError} onSignedIn={handleSignedIn} />
+          ) : (
+            <AdminPanel accessToken={token} onUnauthorized={handleSignOut} />
+          )
         ) : (
-          <p role="alert" className="rounded-md bg-booking-error/20 p-4 text-center">This account does not have admin access.</p>
-        ) : null}
+          <p className="text-center text-sm">Checking access...</p>
+        )}
       </main>
     </div>
   );
 }
 
-function AdminPanel() {
+function AdminPanel({ accessToken, onUnauthorized }: { accessToken: string; onUnauthorized: () => void }) {
   const [tab, setTab] = useState<"add" | "list">("list");
   const btn = (t: "add" | "list", label: string) => (
     <button type="button" onClick={() => { setTab(t); }} aria-pressed={tab === t} className={`flex-1 rounded-full border border-foreground py-2 font-bold ${tab === t ? "bg-brand-magenta" : "bg-background"}`}>{label}</button>
@@ -80,15 +97,19 @@ function AdminPanel() {
   return (
     <div className="space-y-5">
       <div className="flex gap-2">{btn("list", "Check / Edit Bookings")}{btn("add", "Add Booking")}</div>
-      {tab === "add" ? <AdminBookingForm /> : <AdminBookingList />}
+      {tab === "add" ? (
+        <AdminBookingForm accessToken={accessToken} onUnauthorized={onUnauthorized} />
+      ) : (
+        <AdminBookingList accessToken={accessToken} onUnauthorized={onUnauthorized} />
+      )}
     </div>
   );
 }
 
-function LoginForm() {
+function LoginForm({ initialError, onSignedIn }: { initialError: string | null; onSignedIn: (token: string) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
@@ -96,10 +117,12 @@ function LoginForm() {
     setBusy(true);
     setError("");
     try {
-      const { error: err } = await authRequest(supabase.auth.signInWithPassword({ email: email.trim(), password }));
-      if (err !== null) {
-        setError(err.code === "invalid_credentials" ? "Email or password is incorrect." : err.message);
+      const result = await authRequest(adminSignIn({ data: { email: email.trim(), password } }));
+      if (!result.ok) {
+        setError(result.message);
+        return;
       }
+      onSignedIn(result.accessToken);
     } catch (error_) {
       setError(error_ instanceof Error ? error_.message : "Unable to connect. Please try again.");
     } finally {

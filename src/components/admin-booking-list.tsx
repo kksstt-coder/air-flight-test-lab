@@ -1,47 +1,78 @@
 import type { ReactElement } from "react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { AdminBookingRow } from "@/components/admin-booking-form";
 import { AdminBookingForm } from "@/components/admin-booking-form";
-import { adminSupabase as supabase } from "@/lib/admin-supabase";
+import { adminDeleteBooking, adminListBookings } from "@/lib/admin-booking.functions";
 
-export function AdminBookingList(): ReactElement {
+export function AdminBookingList({
+  accessToken,
+  onUnauthorized,
+}: {
+  accessToken: string;
+  onUnauthorized: () => void;
+}): ReactElement {
   const [rows, setRows] = useState<Array<AdminBookingRow>>([]);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<AdminBookingRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
-    const { data, error: err } = await supabase.from("bookings").select("*").order("created_at", { ascending: false });
-    setLoading(false);
-    if (err !== null) {
+    try {
+      const result = await adminListBookings({ data: { accessToken } });
+      if (!result.ok) {
+        if (result.unauthorized === true) {
+          onUnauthorized();
+          return;
+        }
+        setError(result.message);
+        return;
+      }
+      setError("");
+      setRows(result.bookings);
+    } catch {
       setError("Could not load bookings.");
-      return;
+    } finally {
+      setLoading(false);
     }
-    setError("");
-    setRows(data);
-  }
+  }, [accessToken, onUnauthorized]);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   async function remove(row: AdminBookingRow) {
     if (!window.confirm(`Delete booking ${row.reference}?`)) {
       return;
     }
-    const { error: err } = await supabase.from("bookings").delete().eq("id", row.id);
-    if (err !== null) {
+    try {
+      const result = await adminDeleteBooking({ data: { accessToken, id: row.id } });
+      if (!result.ok) {
+        if (result.unauthorized === true) {
+          onUnauthorized();
+          return;
+        }
+        setError(result.message);
+        return;
+      }
+      void load();
+    } catch {
       setError("Could not delete the booking.");
-      return;
     }
-    void load();
   }
 
   if (editing !== null) {
-    return <AdminBookingForm key={editing.id} booking={editing} onDone={() => { setEditing(null); void load(); }} />;
+    return (
+      <AdminBookingForm
+        key={editing.id}
+        accessToken={accessToken}
+        booking={editing}
+        onUnauthorized={onUnauthorized}
+        onDone={() => { setEditing(null); void load(); }}
+      />
+    );
   }
 
   const q = query.trim().toUpperCase();

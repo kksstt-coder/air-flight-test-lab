@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode, SubmitEvent } from "react";
 import { useState } from "react";
 
-import { adminSupabase as supabase } from "@/lib/admin-supabase";
-import type { Tables } from "@/integrations/supabase/types";
+import type { AdminBookingRow } from "@/lib/admin-booking.functions";
+import { adminCreateBooking, adminUpdateBooking } from "@/lib/admin-booking.functions";
 
-export type AdminBookingRow = Tables<"bookings">;
+export type { AdminBookingRow };
 
 type FormValues = {
   reference: string;
@@ -116,7 +116,28 @@ function toValues(row: AdminBookingRow): FormValues {
   };
 }
 
-export function AdminBookingForm({ booking, onDone }: { booking?: AdminBookingRow; onDone?: () => void } = {}): ReactElement {
+function parseStatus(value: string): "Issued" | "Pending" | "Cancelled" {
+  if (value === "Pending" || value === "Cancelled") {
+    return value;
+  }
+  return "Issued";
+}
+
+function parseTripType(value: string): "One Way" | "Round Trip" {
+  return value === "Round Trip" ? "Round Trip" : "One Way";
+}
+
+export function AdminBookingForm({
+  accessToken,
+  booking,
+  onDone,
+  onUnauthorized,
+}: {
+  accessToken: string;
+  booking?: AdminBookingRow;
+  onDone?: () => void;
+  onUnauthorized: () => void;
+}): ReactElement {
   const [values, setValues] = useState<FormValues>(() => (booking === undefined ? initial : toValues(booking)));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -140,8 +161,8 @@ export function AdminBookingForm({ booking, onDone }: { booking?: AdminBookingRo
     setSaving(true);
     const payload = {
       reference: v("reference").trim().toUpperCase(),
-      status: v("status"),
-      trip_type: v("trip_type"),
+      status: parseStatus(v("status")),
+      trip_type: parseTripType(v("trip_type")),
       out_departure_city: v("out_departure_city").trim(),
       out_arrival_city: v("out_arrival_city").trim(),
       out_departure_date: v("out_departure_date"),
@@ -167,21 +188,29 @@ export function AdminBookingForm({ booking, onDone }: { booking?: AdminBookingRo
       currency: v("currency").trim().toUpperCase() || "MMK",
       passenger_count: Math.max(1, Math.round(num("passenger_count"))),
     };
-    const { error } = booking === undefined
-      ? await supabase.from("bookings").insert(payload)
-      : await supabase.from("bookings").update(payload).eq("id", booking.id);
-    setSaving(false);
-    if (error !== null) {
-      const duplicate = error.code === "23505";
-      setMessage({ ok: false, text: duplicate ? "This Booking Reference or Ticket Number already exists." : "Could not save the booking. Please check the fields." });
-      return;
+    try {
+      const result = booking === undefined
+        ? await adminCreateBooking({ data: { accessToken, booking: payload } })
+        : await adminUpdateBooking({ data: { accessToken, id: booking.id, booking: payload } });
+      if (!result.ok) {
+        if (result.unauthorized === true) {
+          onUnauthorized();
+          return;
+        }
+        setMessage({ ok: false, text: result.message });
+        return;
+      }
+      setMessage({ ok: true, text: `Booking ${v("reference").trim().toUpperCase()} ${booking === undefined ? "saved" : "updated"}.` });
+      if (booking !== undefined) {
+        onDone?.();
+        return;
+      }
+      setValues(initial);
+    } catch {
+      setMessage({ ok: false, text: "Could not save the booking. Please try again." });
+    } finally {
+      setSaving(false);
     }
-    setMessage({ ok: true, text: `Booking ${v("reference").trim().toUpperCase()} ${booking === undefined ? "saved" : "updated"}.` });
-    if (booking !== undefined) {
-      onDone?.();
-      return;
-    }
-    setValues(initial);
   }
 
   return (

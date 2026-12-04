@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as Adminlogin007RouteImport } from './routes/adminlogin-007'
 import { Route as BookingResultRouteImport } from './routes/booking-result'
-import { Route as ApiSbSplatRouteImport } from './routes/api/sb/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,44 +28,35 @@ const BookingResultRoute = BookingResultRouteImport.update({
   path: '/booking-result',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiSbSplatRoute = ApiSbSplatRouteImport.update({
-  id: '/api/sb/$',
-  path: '/api/sb/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/adminlogin-007': typeof Adminlogin007Route
   '/booking-result': typeof BookingResultRoute
-  '/api/sb/$': typeof ApiSbSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/adminlogin-007': typeof Adminlogin007Route
   '/booking-result': typeof BookingResultRoute
-  '/api/sb/$': typeof ApiSbSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/adminlogin-007': typeof Adminlogin007Route
   '/booking-result': typeof BookingResultRoute
-  '/api/sb/$': typeof ApiSbSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adminlogin-007' | '/booking-result' | '/api/sb/$'
+  fullPaths: '/' | '/adminlogin-007' | '/booking-result'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adminlogin-007' | '/booking-result' | '/api/sb/$'
-  id: '__root__' | '/' | '/adminlogin-007' | '/booking-result' | '/api/sb/$'
+  to: '/' | '/adminlogin-007' | '/booking-result'
+  id: '__root__' | '/' | '/adminlogin-007' | '/booking-result'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   Adminlogin007Route: typeof Adminlogin007Route
   BookingResultRoute: typeof BookingResultRoute
-  ApiSbSplatRoute: typeof ApiSbSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,13 +82,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingResultRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/sb/$': {
-      id: '/api/sb/$'
-      path: '/api/sb/$'
-      fullPath: '/api/sb/$'
-      preLoaderRoute: typeof ApiSbSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -106,7 +89,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   Adminlogin007Route: Adminlogin007Route,
   BookingResultRoute: BookingResultRoute,
-  ApiSbSplatRoute: ApiSbSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
